@@ -1,0 +1,66 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: Bundle ID
+        required: true
+        type: string
+      version:
+        description: Version
+        required: true
+        type: string
+      app_name:
+        description: App display name
+        required: false
+        default: 音乐畅听
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Apply app info
+        env:
+          BID: ${{ inputs.bundle_id }}
+          VER: ${{ inputs.version }}
+          APPNAME: ${{ inputs.app_name }}
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BID" Support/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VER" Support/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $APPNAME" Support/Info.plist
+
+      - name: Build unsigned
+        run: xcodebuild -project MusicTing.xcodeproj -scheme MusicTing -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="" build
+
+      - name: Package IPA
+        run: |
+          APP="build/Build/Products/Release-iphoneos/MusicTing.app"
+          rm -rf Payload && mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qr MusicTing.ipa Payload
+          ls -la MusicTing.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicTing-ipa
+          path: MusicTing.ipa
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create ipa MusicTing.ipa --title "IPA Build" --notes "Run $GITHUB_RUN_NUMBER" || gh release upload ipa MusicTing.ipa --clobber

@@ -1,0 +1,59 @@
+name: MusicTing
+options:
+  bundleIdPrefix: com.cubestudio
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+targets:
+  MusicTing:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources/Assets.xcassets
+      - path: Resources/web
+        type: folder
+        buildPhase: resources
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: 音乐畅听
+        CFBundleIdentifier: com.cubestudio.musicting
+        CFBundleExecutable: MusicTing
+        CFBundleName: MusicTing
+        CFBundlePackageType: APPL
+        CFBundleShortVersionString: "2.1"
+        CFBundleVersion: "1"
+        CFBundleIconName: AppIcon
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes:
+          - audio
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        PRODUCT_BUNDLE_IDENTIFIER: com.cubestudio.musicting
+        MARKETING_VERSION: "2.1"
+        CURRENT_PROJECT_VERSION: "1"
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_REQUIRED: false
+        CODE_SIGNING_ALLOWED: false
+        ENABLE_BITCODE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: false
+
+schemes:
+  MusicTing:
+    build:
+      targets:
+        MusicTing: all
+    archive:
+      config: Release
